@@ -6,10 +6,84 @@ import 'package:greenora/features/events/providers/events_provider.dart';
 import 'package:greenora/models/garden_event.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Activities & Events screen separating Upcoming and Completed gardening
-/// events with cover photos, dates, times, locations, and descriptions.
+/// Activities & Events screen separating Upcoming, Registered, and Completed
+/// gardening events with confirmation dialogs and local persistence.
 class EventsScreen extends ConsumerWidget {
   const EventsScreen({super.key});
+
+  Future<void> _confirmRegistrationChange(
+    BuildContext context,
+    WidgetRef ref,
+    GardenEvent event,
+    bool isRegistered,
+  ) async {
+    final notifier = ref.read(eventsProvider.notifier);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          isRegistered ? 'Cancel registration?' : 'Confirm registration',
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              event.title,
+              style: Theme.of(dialogContext).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${event.dateLabel} • ${event.timeRange}',
+              style: Theme.of(dialogContext).textTheme.bodySmall,
+            ),
+            Text(
+              event.location,
+              style: Theme.of(dialogContext).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              isRegistered
+                  ? 'Your reserved spot will be released for another grower.'
+                  : 'Reserve your spot for this gardening event?',
+              style: Theme.of(dialogContext).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(isRegistered ? 'Keep Spot' : 'Not Now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(isRegistered ? 'Cancel Spot' : 'Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    if (isRegistered) {
+      notifier.cancelRegistration(event.id);
+    } else {
+      notifier.register(event.id);
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isRegistered
+                ? 'Registration cancelled for ${event.title}.'
+                : 'You are registered for ${event.title}!',
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -17,16 +91,18 @@ class EventsScreen extends ConsumerWidget {
     final state = ref.watch(eventsProvider);
     final notifier = ref.read(eventsProvider.notifier);
     final upcoming = ref.watch(upcomingEventsProvider);
+    final registered = ref.watch(registeredEventsProvider);
     final completed = ref.watch(completedEventsProvider);
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Activities & Events'),
           bottom: TabBar(
             tabs: [
               Tab(text: 'Upcoming (${upcoming.length})'),
+              Tab(text: 'Registered (${registered.length})'),
               Tab(text: 'Completed (${completed.length})'),
             ],
           ),
@@ -35,7 +111,7 @@ class EventsScreen extends ConsumerWidget {
           top: false,
           child: Column(
             children: [
-              // Category filter bar shared across both tabs
+              // Category filter bar shared across all 3 tabs
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(
@@ -79,21 +155,27 @@ class EventsScreen extends ConsumerWidget {
                       events: upcoming,
                       rsvpIds: state.rsvpEventIds,
                       emptyMessage: 'No upcoming events match this category.',
-                      onToggleRsvp: (event) {
-                        final wasJoined = state.rsvpEventIds.contains(event.id);
-                        notifier.toggleRsvp(event.id);
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                wasJoined
-                                    ? 'Cancelled RSVP for ${event.title}.'
-                                    : 'Spot reserved for ${event.title}!',
-                              ),
-                            ),
-                          );
-                      },
+                      onToggleRsvp: (event) => _confirmRegistrationChange(
+                        context,
+                        ref,
+                        event,
+                        state.rsvpEventIds.contains(event.id),
+                      ),
+                      theme: theme,
+                    ),
+                    _EventsListView(
+                      key: const PageStorageKey<String>('registered_events_tab'),
+                      events: registered,
+                      rsvpIds: state.rsvpEventIds,
+                      emptyMessage:
+                          'You have not registered for any upcoming events yet.',
+                      emptyIcon: Icons.event_available_outlined,
+                      onToggleRsvp: (event) => _confirmRegistrationChange(
+                        context,
+                        ref,
+                        event,
+                        true,
+                      ),
                       theme: theme,
                     ),
                     _EventsListView(
@@ -122,12 +204,14 @@ class _EventsListView extends StatelessWidget {
     required this.emptyMessage,
     required this.onToggleRsvp,
     required this.theme,
+    this.emptyIcon = Icons.event_busy_rounded,
     super.key,
   });
 
   final List<GardenEvent> events;
   final Set<String> rsvpIds;
   final String emptyMessage;
+  final IconData emptyIcon;
   final ValueChanged<GardenEvent> onToggleRsvp;
   final ThemeData theme;
 
@@ -146,7 +230,7 @@ class _EventsListView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.event_busy_rounded,
+                    emptyIcon,
                     size: AppIconSize.xl,
                     color: semantic.plumAccent,
                   ),

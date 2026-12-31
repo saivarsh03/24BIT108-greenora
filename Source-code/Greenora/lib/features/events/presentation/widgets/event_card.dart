@@ -186,7 +186,7 @@ class EventCard extends StatelessWidget {
                           ? OutlinedButton.icon(
                               onPressed: onToggleRsvp,
                               style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(84, 38),
+                                minimumSize: const Size(104, 38),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md,
                                   vertical: AppSpacing.xs,
@@ -195,18 +195,18 @@ class EventCard extends StatelessWidget {
                                 foregroundColor: semantic.plumAccent,
                               ),
                               icon: const Icon(Icons.check_rounded, size: 16),
-                              label: const Text('Going'),
+                              label: const Text('Registered'),
                             )
                           : FilledButton(
                               onPressed: onToggleRsvp,
                               style: FilledButton.styleFrom(
-                                minimumSize: const Size(84, 38),
+                                minimumSize: const Size(96, 38),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md,
                                   vertical: AppSpacing.xs,
                                 ),
                               ),
-                              child: const Text('RSVP'),
+                              child: const Text('Register'),
                             ),
                   ],
                 ),

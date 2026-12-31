@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/core/constants/garden_images.dart';
 import 'package:greenora/models/garden_event.dart';
+import 'package:greenora/services/local/event_registration_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Immutable state for the Activities & Events screen.
@@ -9,28 +12,49 @@ class EventsState {
   const EventsState({
     this.selectedCategory,
     this.rsvpEventIds = const {},
+    this.isHydrated = false,
   });
 
   final GardenEventCategory? selectedCategory;
   final Set<String> rsvpEventIds;
+  final bool isHydrated;
 
   EventsState copyWith({
     GardenEventCategory? selectedCategory,
     bool clearCategory = false,
     Set<String>? rsvpEventIds,
+    bool? isHydrated,
   }) {
     return EventsState(
       selectedCategory:
           clearCategory ? null : (selectedCategory ?? this.selectedCategory),
       rsvpEventIds: rsvpEventIds ?? this.rsvpEventIds,
+      isHydrated: isHydrated ?? this.isHydrated,
     );
   }
 }
 
-/// Manages category filtering and RSVP toggles for gardening events.
+/// Manages category filtering, event registration/cancellation, and local
+/// persistence for gardening events.
 class EventsNotifier extends Notifier<EventsState> {
+  late final EventRegistrationStorage _storage;
+
   @override
-  EventsState build() => const EventsState();
+  EventsState build() {
+    _storage = ref.watch(eventRegistrationStorageProvider);
+    unawaited(hydrate());
+    return const EventsState();
+  }
+
+  /// Restores persisted event registrations from local storage.
+  Future<void> hydrate() async {
+    final saved = await _storage.loadRegisteredEventIds();
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      rsvpEventIds: {...saved, ...state.rsvpEventIds},
+      isHydrated: true,
+    );
+  }
 
   void selectCategory(GardenEventCategory? category) {
     if (category == null) {
@@ -40,12 +64,24 @@ class EventsNotifier extends Notifier<EventsState> {
     }
   }
 
-  void toggleRsvp(String eventId) {
-    final next = Set<String>.from(state.rsvpEventIds);
-    if (!next.remove(eventId)) {
-      next.add(eventId);
-    }
+  void register(String eventId) {
+    final next = Set<String>.from(state.rsvpEventIds)..add(eventId);
     state = state.copyWith(rsvpEventIds: next);
+    unawaited(_storage.saveRegisteredEventIds(next));
+  }
+
+  void cancelRegistration(String eventId) {
+    final next = Set<String>.from(state.rsvpEventIds)..remove(eventId);
+    state = state.copyWith(rsvpEventIds: next);
+    unawaited(_storage.saveRegisteredEventIds(next));
+  }
+
+  void toggleRsvp(String eventId) {
+    if (state.rsvpEventIds.contains(eventId)) {
+      cancelRegistration(eventId);
+    } else {
+      register(eventId);
+    }
   }
 }
 
@@ -59,6 +95,17 @@ final upcomingEventsProvider = Provider<List<GardenEvent>>((ref) {
   return EventsSeedData.events.where((event) {
     if (event.isCompleted) return false;
     return category == null || event.category == category;
+  }).toList();
+});
+
+/// Registered upcoming events matching the active category filter.
+final registeredEventsProvider = Provider<List<GardenEvent>>((ref) {
+  final state = ref.watch(eventsProvider);
+  return EventsSeedData.events.where((event) {
+    if (event.isCompleted) return false;
+    if (!state.rsvpEventIds.contains(event.id)) return false;
+    return state.selectedCategory == null ||
+        event.category == state.selectedCategory;
   }).toList();
 });
 
