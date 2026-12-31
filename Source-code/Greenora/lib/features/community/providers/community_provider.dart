@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/core/constants/garden_images.dart';
 import 'package:greenora/models/community_post.dart';
+import 'package:greenora/services/local/community_interactions_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Immutable state for the Community feed.
@@ -12,32 +14,109 @@ class CommunityState {
     required this.posts,
     this.selectedCategory,
     this.likedPostIds = const {},
+    this.localCommentsByPostId = const {},
+    this.isHydrated = false,
   });
 
   final List<CommunityPost> posts;
   final CommunityPostCategory? selectedCategory;
   final Set<String> likedPostIds;
+  final Map<String, List<PostComment>> localCommentsByPostId;
+  final bool isHydrated;
 
   CommunityState copyWith({
     List<CommunityPost>? posts,
     CommunityPostCategory? selectedCategory,
     bool clearCategory = false,
     Set<String>? likedPostIds,
+    Map<String, List<PostComment>>? localCommentsByPostId,
+    bool? isHydrated,
   }) {
     return CommunityState(
       posts: posts ?? this.posts,
       selectedCategory:
           clearCategory ? null : (selectedCategory ?? this.selectedCategory),
       likedPostIds: likedPostIds ?? this.likedPostIds,
+      localCommentsByPostId:
+          localCommentsByPostId ?? this.localCommentsByPostId,
+      isHydrated: isHydrated ?? this.isHydrated,
     );
   }
 }
 
-/// Manages likes, comments, filtering, and new posts in the community feed.
+/// Manages likes, comments, filtering, new posts, and local persistence.
 class CommunityNotifier extends Notifier<CommunityState> {
+  late final CommunityInteractionsStorage _storage;
+
   @override
   CommunityState build() {
+    _storage = ref.watch(communityInteractionsStorageProvider);
+    unawaited(hydrate());
     return CommunityState(posts: CommunitySeedData.posts);
+  }
+
+  /// Loads persisted likes and user-authored comments from local storage.
+  Future<void> hydrate() async {
+    final snapshot = await _storage.load();
+    if (!ref.mounted) return;
+
+    final mergedLiked = {
+      ...snapshot.likedPostIds,
+      ...state.likedPostIds,
+    };
+
+    final mergedLocalComments = <String, List<PostComment>>{};
+    final allPostIds = {
+      ...snapshot.commentsByPostId.keys,
+      ...state.localCommentsByPostId.keys,
+    };
+    for (final postId in allPostIds) {
+      final byId = <String, PostComment>{};
+      for (final c in snapshot.commentsByPostId[postId] ?? const <PostComment>[]) {
+        byId[c.id] = c;
+      }
+      for (final c in state.localCommentsByPostId[postId] ?? const <PostComment>[]) {
+        byId[c.id] = c;
+      }
+      mergedLocalComments[postId] = byId.values.toList();
+    }
+
+    final mergedPosts = [
+      for (final post in state.posts)
+        _applyPersistedInteractions(
+          post,
+          snapshot.likedPostIds.difference(state.likedPostIds),
+          mergedLocalComments[post.id] ?? const [],
+        ),
+    ];
+
+    state = state.copyWith(
+      posts: mergedPosts,
+      likedPostIds: mergedLiked,
+      localCommentsByPostId: mergedLocalComments,
+      isHydrated: true,
+    );
+  }
+
+  CommunityPost _applyPersistedInteractions(
+    CommunityPost post,
+    Set<String> newlyHydratedLikes,
+    List<PostComment> localComments,
+  ) {
+    final existingIds = {for (final c in post.comments) c.id};
+    final toAppend =
+        localComments.where((c) => !existingIds.contains(c.id)).toList();
+
+    final likeDelta = newlyHydratedLikes.contains(post.id) ? 1 : 0;
+
+    if (likeDelta == 0 && toAppend.isEmpty) {
+      return post;
+    }
+
+    return post.copyWith(
+      likeCount: post.likeCount + likeDelta,
+      comments: [...post.comments, ...toAppend],
+    );
   }
 
   void selectCategory(CommunityPostCategory? category) {
@@ -61,13 +140,16 @@ class CommunityNotifier extends Notifier<CommunityState> {
       for (final post in state.posts)
         if (post.id == postId)
           post.copyWith(
-            likeCount: isNowLiked ? post.likeCount + 1 : post.likeCount - 1,
+            likeCount: (isNowLiked ? post.likeCount + 1 : post.likeCount - 1)
+                .clamp(0, 1 << 30),
           )
         else
           post,
     ];
 
+    // Optimistic immediate UI update + background local persistence.
     state = state.copyWith(posts: updatedPosts, likedPostIds: liked);
+    unawaited(_storage.saveLikedPostIds(liked));
   }
 
   void addComment({
@@ -83,6 +165,7 @@ class CommunityNotifier extends Notifier<CommunityState> {
       authorInitials: 'GG',
       text: trimmed,
       dateLabel: 'Just now',
+      isLocal: true,
     );
 
     final updatedPosts = [
@@ -93,7 +176,52 @@ class CommunityNotifier extends Notifier<CommunityState> {
           post,
     ];
 
-    state = state.copyWith(posts: updatedPosts);
+    final nextLocalComments = Map<String, List<PostComment>>.from(
+      state.localCommentsByPostId,
+    );
+    nextLocalComments[postId] = [
+      ...(nextLocalComments[postId] ?? const []),
+      newComment,
+    ];
+
+    state = state.copyWith(
+      posts: updatedPosts,
+      localCommentsByPostId: nextLocalComments,
+    );
+    unawaited(_storage.saveComments(nextLocalComments));
+  }
+
+  void deleteComment({
+    required String postId,
+    required String commentId,
+  }) {
+    final updatedPosts = [
+      for (final post in state.posts)
+        if (post.id == postId)
+          post.copyWith(
+            comments: post.comments.where((c) => c.id != commentId).toList(),
+          )
+        else
+          post,
+    ];
+
+    final nextLocalComments = Map<String, List<PostComment>>.from(
+      state.localCommentsByPostId,
+    );
+    final remaining = (nextLocalComments[postId] ?? const [])
+        .where((c) => c.id != commentId)
+        .toList();
+    if (remaining.isEmpty) {
+      nextLocalComments.remove(postId);
+    } else {
+      nextLocalComments[postId] = remaining;
+    }
+
+    state = state.copyWith(
+      posts: updatedPosts,
+      localCommentsByPostId: nextLocalComments,
+    );
+    unawaited(_storage.saveComments(nextLocalComments));
   }
 
   void addPost({
@@ -123,7 +251,6 @@ class CommunityNotifier extends Notifier<CommunityState> {
       isAnnouncement: category == CommunityPostCategory.announcement,
     );
 
-    // Clear category filter so the newly published post is immediately visible.
     state = state.copyWith(
       posts: [post, ...state.posts],
       clearCategory: true,

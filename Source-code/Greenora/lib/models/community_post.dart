@@ -25,6 +25,7 @@ class PostComment {
     required this.text,
     required this.dateLabel,
     this.avatarAsset,
+    this.isLocal = false,
   });
 
   final String id;
@@ -33,6 +34,33 @@ class PostComment {
   final String text;
   final String dateLabel;
   final String? avatarAsset;
+
+  /// True for comments authored locally on this device (enables deletion).
+  final bool isLocal;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'authorName': authorName,
+      'authorInitials': authorInitials,
+      'text': text,
+      'dateLabel': dateLabel,
+      if (avatarAsset != null) 'avatarAsset': avatarAsset,
+      'isLocal': isLocal,
+    };
+  }
+
+  factory PostComment.fromJson(Map<String, dynamic> json) {
+    return PostComment(
+      id: (json['id'] as String?) ?? '',
+      authorName: (json['authorName'] as String?) ?? 'Greenora Grower',
+      authorInitials: (json['authorInitials'] as String?) ?? 'GG',
+      text: (json['text'] as String?) ?? '',
+      dateLabel: (json['dateLabel'] as String?) ?? 'Just now',
+      avatarAsset: json['avatarAsset'] as String?,
+      isLocal: (json['isLocal'] as bool?) ?? true,
+    );
+  }
 }
 
 /// Immutable gardening post or announcement displayed in the community feed.

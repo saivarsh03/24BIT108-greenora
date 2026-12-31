@@ -5,7 +5,8 @@ import 'package:greenora/features/community/providers/community_provider.dart';
 import 'package:greenora/models/community_post.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Modal bottom sheet displaying comments for a community post with live input.
+/// Modal bottom sheet displaying comments for a community post with live
+/// creation, local comment deletion, and automatic persistence.
 class CommentsBottomSheet extends ConsumerStatefulWidget {
   const CommentsBottomSheet({
     required this.postId,
@@ -21,6 +22,7 @@ class CommentsBottomSheet extends ConsumerStatefulWidget {
 
 class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
   final TextEditingController _controller = TextEditingController();
+  String? _validationError;
 
   @override
   void dispose() {
@@ -30,7 +32,11 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
 
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      setState(() => _validationError = 'Write a comment before posting.');
+      return;
+    }
+    setState(() => _validationError = null);
     ref
         .read(communityProvider.notifier)
         .addComment(postId: widget.postId, text: text);
@@ -40,6 +46,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final semantic = context.appColors;
     final posts = ref.watch(communityProvider).posts;
 
@@ -128,7 +135,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                             child: Container(
                               padding: AppSpacing.compactCardPadding,
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.surfaceContainerLow,
+                                color: colors.surfaceContainerLow,
                                 borderRadius: AppRadius.mdAll,
                               ),
                               child: Column(
@@ -146,6 +153,28 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                                         comment.dateLabel,
                                         style: theme.textTheme.labelSmall,
                                       ),
+                                      if (comment.isLocal) ...[
+                                        const SizedBox(width: AppSpacing.xs),
+                                        IconButton(
+                                          onPressed: () => ref
+                                              .read(communityProvider.notifier)
+                                              .deleteComment(
+                                                postId: widget.postId,
+                                                commentId: comment.id,
+                                              ),
+                                          tooltip: 'Delete comment',
+                                          constraints: const BoxConstraints(
+                                            minWidth: 28,
+                                            minHeight: 28,
+                                          ),
+                                          padding: EdgeInsets.zero,
+                                          icon: Icon(
+                                            Icons.delete_outline_rounded,
+                                            size: AppIconSize.xs,
+                                            color: colors.error,
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
@@ -164,14 +193,21 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                 ),
               const SizedBox(height: AppSpacing.md),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _controller,
                       textInputAction: TextInputAction.send,
+                      onChanged: (_) {
+                        if (_validationError != null) {
+                          setState(() => _validationError = null);
+                        }
+                      },
                       onSubmitted: (_) => _submit(),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Write a comment...',
+                        errorText: _validationError,
                       ),
                     ),
                   ),
@@ -180,8 +216,8 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                     onPressed: _submit,
                     tooltip: 'Post comment',
                     style: IconButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: theme.colorScheme.onPrimary,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
                     ),
                     icon: const Icon(Icons.send_rounded),
                   ),

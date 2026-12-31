@@ -64,6 +64,9 @@ void main() {
     await tester.tap(find.text('48 Likes'));
     await tester.pumpAndSettle();
     expect(find.text('49 Likes'), findsOneWidget);
+    await tester.tap(find.text('49 Likes'));
+    await tester.pumpAndSettle();
+    expect(find.text('48 Likes'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Harvest'));
     await tester.pumpAndSettle();
@@ -94,6 +97,12 @@ void main() {
 
     expect(find.text('Comments (2)'), findsOneWidget);
     expect(find.text('Count me in for Saturday morning!'), findsOneWidget);
+
+    // Delete locally authored comment and confirm count decrements immediately.
+    await tester.tap(find.byTooltip('Delete comment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Comments (1)'), findsOneWidget);
+    expect(find.text('Count me in for Saturday morning!'), findsNothing);
   });
 
   testWidgets('validates create post form, previews device photo, and publishes',
