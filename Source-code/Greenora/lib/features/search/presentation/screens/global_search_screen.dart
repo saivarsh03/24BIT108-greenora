@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/core/widgets/layout/section_header.dart';
 import 'package:greenora/core/widgets/media/app_image.dart';
 import 'package:greenora/features/community/providers/community_provider.dart';
@@ -176,30 +177,11 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   const SizedBox(height: AppSpacing.lg),
 
                   if (totalShown == 0)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xxl),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: AppIconSize.xl,
-                              color: semantic.plumAccent,
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            Text(
-                              'No results for "$query"',
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Try searching for compost, herbs, terracotta, or watering.',
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
+                    EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: 'No results for "$query"',
+                      message:
+                          'Try searching for compost, herbs, terracotta, or watering.',
                     ),
 
                   if (showGardens && matchedGardens.isNotEmpty) ...[

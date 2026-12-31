@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/community/presentation/widgets/comments_bottom_sheet.dart';
 import 'package:greenora/features/community/presentation/widgets/community_post_card.dart';
 import 'package:greenora/features/community/providers/community_provider.dart';
@@ -95,24 +96,11 @@ class CommunityScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 if (posts.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      child: Column(
-                        children: [
-                          Text(
-                            'No posts in this topic yet',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Start the conversation with your local garden group.',
-                            style: theme.textTheme.bodyMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
+                  const EmptyStateView(
+                    icon: Icons.forum_outlined,
+                    title: 'No posts in this topic yet',
+                    message:
+                        'Start the conversation with your local garden group.',
                   )
                 else
                   for (final post in posts) ...[

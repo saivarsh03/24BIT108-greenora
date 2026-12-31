@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/learn/presentation/widgets/learning_topic_card.dart';
 import 'package:greenora/features/learn/providers/learn_provider.dart';
 import 'package:greenora/models/learning_topic.dart';
@@ -198,37 +199,15 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 if (topics.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: AppIconSize.xl,
-                            color: semantic.plumAccent,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            'No learning guides match',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Try another topic or reset your filters.',
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          FilledButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              notifier.resetFilters();
-                            },
-                            child: const Text('Reset Filters'),
-                          ),
-                        ],
-                      ),
-                    ),
+                  EmptyStateView(
+                    icon: Icons.search_off_rounded,
+                    title: 'No learning guides match',
+                    message: 'Try another topic or reset your filters.',
+                    actionLabel: 'Reset Filters',
+                    onAction: () {
+                      _searchController.clear();
+                      notifier.resetFilters();
+                    },
                   )
                 else
                   LayoutBuilder(

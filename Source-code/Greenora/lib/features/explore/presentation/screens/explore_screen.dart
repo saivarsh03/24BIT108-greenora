@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/explore/presentation/widgets/garden_explore_card.dart';
 import 'package:greenora/features/explore/providers/explore_provider.dart';
 import 'package:greenora/models/garden.dart';
@@ -190,46 +191,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
                 // Garden cards or empty state
                 if (gardens.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      child: Column(
-                        children: [
-                          Icon(
-                            state.favoritesOnly
-                                ? Icons.favorite_border_rounded
-                                : Icons.search_off_rounded,
-                            size: AppIconSize.xl,
-                            color: semantic.plumAccent,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            state.favoritesOnly
-                                ? 'No favorite gardens match'
-                                : 'No gardens found',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Try another search term or reset your active filters.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          FilledButton.icon(
-                            onPressed: () {
-                              _searchController.clear();
-                              notifier.resetFilters();
-                            },
-                            icon: const Icon(
-                              Icons.refresh_rounded,
-                              size: AppIconSize.sm,
-                            ),
-                            label: const Text('Reset Filters'),
-                          ),
-                        ],
-                      ),
-                    ),
+                  EmptyStateView(
+                    icon: state.favoritesOnly
+                        ? Icons.favorite_border_rounded
+                        : Icons.search_off_rounded,
+                    title: state.favoritesOnly
+                        ? 'No favorite gardens match'
+                        : 'No gardens found',
+                    message:
+                        'Try another search term or reset your active filters.',
+                    actionLabel: 'Reset Filters',
+                    onAction: () {
+                      _searchController.clear();
+                      notifier.resetFilters();
+                    },
                   )
                 else
                   LayoutBuilder(

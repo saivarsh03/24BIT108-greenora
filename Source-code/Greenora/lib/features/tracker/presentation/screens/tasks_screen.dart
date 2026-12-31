@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/app_snackbar.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/tracker/presentation/widgets/managed_task_card.dart';
 import 'package:greenora/features/tracker/presentation/widgets/task_form_sheet.dart';
 import 'package:greenora/features/tracker/providers/tasks_provider.dart';
@@ -29,11 +30,7 @@ class TasksScreen extends ConsumerWidget {
                 dueDate: dueDate,
                 category: category,
               );
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text('Added task "$title".')),
-            );
+          showAppSnackBar(context, 'Added task "$title".');
         },
       ),
     );
@@ -62,11 +59,7 @@ class TasksScreen extends ConsumerWidget {
                 dueDate: dueDate,
                 category: category,
               );
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text('Updated task "$title".')),
-            );
+          showAppSnackBar(context, 'Updated task "$title".');
         },
       ),
     );
@@ -97,11 +90,7 @@ class TasksScreen extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       ref.read(tasksManagerProvider.notifier).deleteTask(task.id);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('Deleted "${task.title}".')),
-        );
+      showAppSnackBar(context, 'Deleted "${task.title}".');
     }
   }
 
@@ -176,32 +165,14 @@ class _TasksTabList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = context.appColors;
-
     if (tasks.isEmpty) {
       return Center(
         child: Padding(
           padding: AppSpacing.screenPadding,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.task_alt_rounded,
-                    size: AppIconSize.xl,
-                    color: semantic.plumAccent,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    emptyMessage,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
+          child: EmptyStateView(
+            icon: Icons.task_alt_rounded,
+            title: 'No tasks here',
+            message: emptyMessage,
           ),
         ),
       );

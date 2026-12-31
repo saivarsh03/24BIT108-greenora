@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/app_snackbar.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/events/presentation/widgets/event_card.dart';
 import 'package:greenora/features/events/providers/events_provider.dart';
 import 'package:greenora/models/garden_event.dart';
@@ -72,17 +73,12 @@ class EventsScreen extends ConsumerWidget {
       notifier.register(event.id);
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            isRegistered
-                ? 'Registration cancelled for ${event.title}.'
-                : 'You are registered for ${event.title}!',
-          ),
-        ),
-      );
+    showAppSnackBar(
+      context,
+      isRegistered
+          ? 'Registration cancelled for ${event.title}.'
+          : 'You are registered for ${event.title}!',
+    );
   }
 
   @override
@@ -217,32 +213,14 @@ class _EventsListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = context.appColors;
-
     if (events.isEmpty) {
       return Center(
         child: Padding(
           padding: AppSpacing.screenPadding,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    emptyIcon,
-                    size: AppIconSize.xl,
-                    color: semantic.plumAccent,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    emptyMessage,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
+          child: EmptyStateView(
+            icon: emptyIcon,
+            title: 'Nothing here yet',
+            message: emptyMessage,
           ),
         ),
       );

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/widgets/feedback/empty_state_view.dart';
 import 'package:greenora/features/notifications/providers/notifications_provider.dart';
 import 'package:greenora/models/app_notification.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,29 +70,10 @@ class NotificationsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (items.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.notifications_off_outlined,
-                            size: AppIconSize.xl,
-                            color: semantic.plumAccent,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            'All caught up!',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'No notifications match your current filter.',
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
+                  const EmptyStateView(
+                    icon: Icons.notifications_off_outlined,
+                    title: 'All caught up!',
+                    message: 'No notifications match your current filter.',
                   )
                 else
                   for (final item in items) ...[

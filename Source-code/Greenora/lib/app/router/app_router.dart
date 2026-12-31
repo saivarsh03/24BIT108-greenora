@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
+import 'package:greenora/app/router/app_transitions.dart';
 import 'package:greenora/app/router/greenora_nav_shell.dart';
 import 'package:greenora/features/community/presentation/screens/community_screen.dart';
 import 'package:greenora/features/community/presentation/screens/create_post_screen.dart';
@@ -30,7 +31,8 @@ final _learnNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'learnTab');
 final _profileNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'profileTab');
 
-/// Application router provider configured with a 5-tab persistent shell.
+/// Application router provider configured with a 5-tab persistent shell and
+/// unified smooth fade-slide page transitions on pushed routes.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -52,17 +54,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.eventsSegment,
                     name: AppRoutes.eventsName,
-                    builder: (context, state) => const EventsScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const EventsScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.searchSegment,
                     name: AppRoutes.searchName,
-                    builder: (context, state) => const GlobalSearchScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const GlobalSearchScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.notificationsSegment,
                     name: AppRoutes.notificationsName,
-                    builder: (context, state) => const NotificationsScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const NotificationsScreen(),
+                    ),
                   ),
                 ],
               ),
@@ -80,13 +94,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.gardensMapSegment,
                     name: AppRoutes.gardensMapName,
-                    builder: (context, state) => const GardensMapScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const GardensMapScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.gardenDetailSegment,
                     name: AppRoutes.gardenDetailName,
-                    builder: (context, state) => GardenDetailScreen(
-                      gardenId: state.pathParameters['gardenId'] ?? '',
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: GardenDetailScreen(
+                        gardenId: state.pathParameters['gardenId'] ?? '',
+                      ),
                     ),
                   ),
                 ],
@@ -104,7 +126,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.createPostSegment,
                     name: AppRoutes.createPostName,
-                    builder: (context, state) => const CreatePostScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const CreatePostScreen(),
+                    ),
                   ),
                 ],
               ),
@@ -121,8 +147,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.learningTopicSegment,
                     name: AppRoutes.learningTopicName,
-                    builder: (context, state) => LearningTopicDetailScreen(
-                      topicId: state.pathParameters['topicId'] ?? '',
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: LearningTopicDetailScreen(
+                        topicId: state.pathParameters['topicId'] ?? '',
+                      ),
                     ),
                   ),
                 ],
@@ -140,12 +170,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.myProgressSegment,
                     name: AppRoutes.myProgressName,
-                    builder: (context, state) => const MyProgressScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const MyProgressScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.tasksSegment,
                     name: AppRoutes.tasksName,
-                    builder: (context, state) => const TasksScreen(),
+                    pageBuilder: (context, state) =>
+                        buildGreenoraTransitionPage(
+                      key: state.pageKey,
+                      child: const TasksScreen(),
+                    ),
                   ),
                 ],
               ),

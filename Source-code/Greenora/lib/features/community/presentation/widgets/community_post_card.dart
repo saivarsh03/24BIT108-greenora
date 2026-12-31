@@ -71,38 +71,44 @@ class CommunityPostCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: post.isAnnouncement
-                        ? semantic.terracottaAccent
-                        : semantic.plumContainer,
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (post.isAnnouncement) ...[
-                        const Icon(
-                          Icons.campaign_rounded,
-                          size: 13,
-                          color: AppColors.white,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: post.isAnnouncement
+                          ? semantic.terracottaAccent
+                          : semantic.plumContainer,
+                      borderRadius: AppRadius.pillAll,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (post.isAnnouncement) ...[
+                          const Icon(
+                            Icons.campaign_rounded,
+                            size: 13,
+                            color: AppColors.white,
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                        ],
+                        Flexible(
+                          child: Text(
+                            post.category.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: post.isAnnouncement
+                                  ? AppColors.white
+                                  : semantic.plumAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: AppSpacing.xxs),
                       ],
-                      Text(
-                        post.category.label,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: post.isAnnouncement
-                              ? AppColors.white
-                              : semantic.plumAccent,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -166,7 +172,8 @@ class CommunityPostCard extends StatelessWidget {
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.xs,
             ),
-            child: Row(
+            child: Wrap(
+              spacing: AppSpacing.sm,
               children: [
                 TextButton.icon(
                   onPressed: onToggleLike,
@@ -184,7 +191,6 @@ class CommunityPostCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
                 TextButton.icon(
                   onPressed: onOpenComments,
                   icon: Icon(

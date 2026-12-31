@@ -4,6 +4,7 @@ import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
 import 'package:greenora/core/constants/app_constants.dart';
+import 'package:greenora/core/widgets/feedback/app_snackbar.dart';
 import 'package:greenora/core/widgets/layout/section_header.dart';
 import 'package:greenora/features/home/presentation/widgets/announcements_section.dart';
 import 'package:greenora/features/home/presentation/widgets/featured_gardens_section.dart';
@@ -63,11 +64,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(action.feedbackMessage)),
-      );
+    showAppSnackBar(context, action.feedbackMessage);
   }
 
   @override
@@ -125,8 +122,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 color: colors.onPrimaryContainer,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            const Text(AppConstants.appName),
+            const SizedBox(width: AppSpacing.sm),
+            const Flexible(
+              child: Text(
+                AppConstants.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
