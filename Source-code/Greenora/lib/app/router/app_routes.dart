@@ -31,4 +31,7 @@ abstract final class AppRoutes {
 
   static const String profile = '/profile';
   static const String profileName = 'profile';
+  static const String myProgress = '/profile/progress';
+  static const String myProgressSegment = 'progress';
+  static const String myProgressName = 'myProgress';
 }

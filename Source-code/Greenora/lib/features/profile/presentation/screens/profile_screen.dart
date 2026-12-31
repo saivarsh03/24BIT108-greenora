@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
 import 'package:greenora/app/theme/theme_provider.dart';
+import 'package:greenora/features/progress/providers/progress_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Profile tab with grower snapshot and appearance settings.
@@ -14,6 +17,7 @@ class ProfileScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
     final semantic = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
+    final summary = ref.watch(progressSummaryProvider);
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
@@ -56,6 +60,37 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Card(
+            color: colors.primaryContainer.withValues(alpha: 0.6),
+            child: ListTile(
+              onTap: () => context.push(AppRoutes.myProgress),
+              leading: CircleAvatar(
+                backgroundColor: colors.surfaceContainerLowest,
+                child: Icon(
+                  Icons.insights_rounded,
+                  size: AppIconSize.sm,
+                  color: semantic.terracottaAccent,
+                ),
+              ),
+              title: Text(
+                'My Progress',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              subtitle: Text(
+                '${(summary.overallProgress * 100).round()}% overall • ${summary.unlockedAchievementsCount} badges unlocked',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_rounded,
+                color: semantic.terracottaAccent,
               ),
             ),
           ),
