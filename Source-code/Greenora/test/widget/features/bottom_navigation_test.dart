@@ -90,11 +90,10 @@ void main() {
 
     final navBar = find.byType(NavigationBar);
 
-    // Complete a task on Home.
-    expect(find.text('0 of 3 tasks completed'), findsOneWidget);
-    await tester.tap(find.text('Water Monstera Deliciosa'));
+    // Enter a search query on Home dashboard.
+    await tester.enterText(find.byType(TextField), 'Compost');
     await tester.pumpAndSettle();
-    expect(find.text('1 of 3 tasks completed'), findsOneWidget);
+    expect(find.text('Compost'), findsOneWidget);
 
     // Select a category filter on Explore.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
@@ -110,7 +109,7 @@ void main() {
 
     await tester.tap(find.descendant(of: navBar, matching: find.text('Home')));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 3 tasks completed'), findsOneWidget);
+    expect(find.text('Compost'), findsOneWidget);
 
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
     await tester.pumpAndSettle();

@@ -11,4 +11,9 @@ abstract final class AssetPaths {
   static const String iconsDir = 'assets/icons';
   static const String illustrationsDir = 'assets/illustrations';
   static const String fontsDir = 'assets/fonts';
+
+  // Dashboard & garden hero photography
+  static const String heroTerrace = 'assets/images/hero_terrace.jpg';
+  static const String gardenGreenhouse = 'assets/images/garden_greenhouse.jpg';
+  static const String gardenCommunity = 'assets/images/garden_community.jpg';
 }
