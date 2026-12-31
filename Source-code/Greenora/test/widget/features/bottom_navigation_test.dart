@@ -52,7 +52,7 @@ void main() {
       find.descendant(of: navBar, matching: find.text('Community')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Maya Lin'), findsOneWidget);
+    expect(find.text('Greenora Team'), findsOneWidget);
     expect(
       find.descendant(of: navBar, matching: find.byIcon(Icons.groups_rounded)),
       findsOneWidget,
