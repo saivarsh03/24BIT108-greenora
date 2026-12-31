@@ -1,0 +1,17 @@
+/// Centralized route paths and names for Greenora.
+abstract final class AppRoutes {
+  static const String home = '/home';
+  static const String homeName = 'home';
+
+  static const String explore = '/explore';
+  static const String exploreName = 'explore';
+
+  static const String community = '/community';
+  static const String communityName = 'community';
+
+  static const String learn = '/learn';
+  static const String learnName = 'learn';
+
+  static const String profile = '/profile';
+  static const String profileName = 'profile';
+}

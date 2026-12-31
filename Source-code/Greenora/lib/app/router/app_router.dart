@@ -1,72 +1,89 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:greenora/core/constants/app_constants.dart';
+import 'package:greenora/app/router/app_routes.dart';
+import 'package:greenora/app/router/greenora_nav_shell.dart';
+import 'package:greenora/features/community/presentation/screens/community_screen.dart';
+import 'package:greenora/features/explore/presentation/screens/explore_screen.dart';
+import 'package:greenora/features/home/presentation/screens/home_screen.dart';
+import 'package:greenora/features/learn/presentation/screens/learn_screen.dart';
+import 'package:greenora/features/profile/presentation/screens/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized route names and paths for Greenora.
-abstract final class AppRoutes {
-  static const String home = '/';
-}
+export 'package:greenora/app/router/app_routes.dart';
 
-/// Application router provider.
-///
-/// Additional feature routes (onboarding, explore, tracker, profile, and
-/// nested detail routes) will be wired here after architecture approval.
+final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'homeTab');
+final _exploreNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'exploreTab');
+final _communityNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'communityTab');
+final _learnNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'learnTab');
+final _profileNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'profileTab');
+
+/// Application router provider configured with a 5-tab persistent shell.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.home,
     routes: [
-      GoRoute(
-        path: AppRoutes.home,
-        name: 'home',
-        builder: (context, state) => const _BootstrapPlaceholderPage(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return GreenoraNavShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            navigatorKey: _homeNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                name: AppRoutes.homeName,
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _exploreNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                name: AppRoutes.exploreName,
+                builder: (context, state) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _communityNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.community,
+                name: AppRoutes.communityName,
+                builder: (context, state) => const CommunityScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _learnNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.learn,
+                name: AppRoutes.learnName,
+                builder: (context, state) => const LearnScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _profileNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                name: AppRoutes.profileName,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );
 });
-
-/// Minimal placeholder shown until feature implementation is approved.
-class _BootstrapPlaceholderPage extends StatelessWidget {
-  const _BootstrapPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppConstants.spaceLg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.eco_rounded,
-                  size: 56,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: AppConstants.spaceMd),
-                Text(
-                  AppConstants.appName,
-                  style: theme.textTheme.headlineMedium,
-                ),
-                const SizedBox(height: AppConstants.spaceSm),
-                Text(
-                  AppConstants.appTagline,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppConstants.spaceLg),
-                Text(
-                  'Project foundation ready — awaiting approval to build features.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
