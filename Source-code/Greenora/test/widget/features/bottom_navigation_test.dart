@@ -42,7 +42,7 @@ void main() {
     // Switch through each tab and confirm screen & selected icon update.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
     await tester.pumpAndSettle();
-    expect(find.text('Monstera Deliciosa'), findsOneWidget);
+    expect(find.text('Explore Gardens'), findsOneWidget);
     expect(
       find.descendant(of: navBar, matching: find.byIcon(Icons.explore_rounded)),
       findsOneWidget,
@@ -95,13 +95,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Compost'), findsOneWidget);
 
-    // Select a category filter on Explore.
+    // Select a category filter on Explore Gardens.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Succulents'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Herbs'));
     await tester.pumpAndSettle();
-    expect(find.text('Terracotta Jade Plant'), findsOneWidget);
-    expect(find.text('Monstera Deliciosa'), findsNothing);
+    expect(find.text('Cedar Herb & Lavender Beds'), findsOneWidget);
+    expect(find.text('Neighborhood Roots Collective'), findsNothing);
 
     // Visit Profile and switch back to Home and Explore.
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
@@ -113,7 +113,7 @@ void main() {
 
     await tester.tap(find.descendant(of: navBar, matching: find.text('Explore')));
     await tester.pumpAndSettle();
-    expect(find.text('Terracotta Jade Plant'), findsOneWidget);
-    expect(find.text('Monstera Deliciosa'), findsNothing);
+    expect(find.text('Cedar Herb & Lavender Beds'), findsOneWidget);
+    expect(find.text('Neighborhood Roots Collective'), findsNothing);
   });
 }
