@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
 import 'package:greenora/features/community/presentation/widgets/comments_bottom_sheet.dart';
 import 'package:greenora/features/community/presentation/widgets/community_post_card.dart';
@@ -19,12 +21,8 @@ class CommunityScreen extends ConsumerWidget {
     );
   }
 
-  void _openNewPostSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _NewPostSheet(),
-    );
+  void _openCreatePost(BuildContext context) {
+    context.push(AppRoutes.createPost);
   }
 
   @override
@@ -39,7 +37,7 @@ class CommunityScreen extends ConsumerWidget {
         title: const Text('Community'),
         actions: [
           IconButton(
-            onPressed: () => _openNewPostSheet(context),
+            onPressed: () => _openCreatePost(context),
             tooltip: 'New post',
             icon: const Icon(Icons.edit_square),
           ),
@@ -48,7 +46,7 @@ class CommunityScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'community_new_post_fab',
-        onPressed: () => _openNewPostSheet(context),
+        onPressed: () => _openCreatePost(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Share'),
       ),
@@ -131,100 +129,6 @@ class CommunityScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NewPostSheet extends ConsumerStatefulWidget {
-  const _NewPostSheet();
-
-  @override
-  ConsumerState<_NewPostSheet> createState() => _NewPostSheetState();
-}
-
-class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _bodyController = TextEditingController();
-  CommunityPostCategory _category = CommunityPostCategory.tips;
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _bodyController.dispose();
-    super.dispose();
-  }
-
-  void _publish() {
-    if (_titleController.text.trim().isEmpty ||
-        _bodyController.text.trim().isEmpty) {
-      return;
-    }
-    ref.read(communityProvider.notifier).addPost(
-          title: _titleController.text,
-          body: _bodyController.text,
-          category: _category,
-        );
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
-        padding: AppSpacing.sheetPadding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Share with Community', style: theme.textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final category in CommunityPostCategory.values)
-                  ChoiceChip(
-                    label: Text(category.label),
-                    selected: _category == category,
-                    onSelected: (_) => setState(() => _category = category),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-                hintText: 'e.g. Pruning lavender before spring',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _bodyController,
-              minLines: 3,
-              maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: 'Update or Tip',
-                hintText: 'Share photos, progress, or questions...',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _publish,
-                icon: const Icon(Icons.send_rounded, size: AppIconSize.sm),
-                label: const Text('Publish Post'),
-              ),
-            ),
-          ],
         ),
       ),
     );

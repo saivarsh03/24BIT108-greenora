@@ -15,6 +15,9 @@ abstract final class AppRoutes {
 
   static const String community = '/community';
   static const String communityName = 'community';
+  static const String createPost = '/community/new';
+  static const String createPostSegment = 'new';
+  static const String createPostName = 'createPost';
 
   static const String learn = '/learn';
   static const String learnName = 'learn';

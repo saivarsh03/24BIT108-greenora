@@ -109,8 +109,25 @@ class CommunityPostCard extends StatelessWidget {
             ),
           ),
 
-          // Post image (if present)
-          if (post.imageAsset != null)
+          // Post image (device-picked bytes or bundled asset)
+          if (post.imageBytes != null)
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.memory(
+                post.imageBytes!,
+                fit: BoxFit.cover,
+                semanticLabel: post.imageSemanticLabel ?? post.title,
+                errorBuilder: (context, error, stackTrace) => ColoredBox(
+                  color: semantic.peachTint,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    size: AppIconSize.xl,
+                    color: semantic.terracottaAccent,
+                  ),
+                ),
+              ),
+            )
+          else if (post.imageAsset != null)
             AspectRatio(
               aspectRatio: 16 / 9,
               child: AppImage(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Categories for filtering the Greenora community feed.
@@ -49,6 +51,7 @@ class CommunityPost {
     required this.comments,
     this.authorAvatarAsset,
     this.imageAsset,
+    this.imageBytes,
     this.imageSemanticLabel,
     this.isAnnouncement = false,
   });
@@ -65,6 +68,10 @@ class CommunityPost {
   final List<PostComment> comments;
   final String? authorAvatarAsset;
   final String? imageAsset;
+
+  /// Raw image bytes for device-selected photos (cross-platform Web + native).
+  final Uint8List? imageBytes;
+
   final String? imageSemanticLabel;
   final bool isAnnouncement;
 
@@ -85,6 +92,7 @@ class CommunityPost {
       comments: comments ?? this.comments,
       authorAvatarAsset: authorAvatarAsset,
       imageAsset: imageAsset,
+      imageBytes: imageBytes,
       imageSemanticLabel: imageSemanticLabel,
       isAnnouncement: isAnnouncement,
     );

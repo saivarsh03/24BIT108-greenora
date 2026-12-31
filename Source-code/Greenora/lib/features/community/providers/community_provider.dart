@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/core/constants/garden_images.dart';
 import 'package:greenora/models/community_post.dart';
@@ -98,6 +100,8 @@ class CommunityNotifier extends Notifier<CommunityState> {
     required String title,
     required String body,
     required CommunityPostCategory category,
+    Uint8List? imageBytes,
+    String? imageSemanticLabel,
   }) {
     final trimmedTitle = title.trim();
     final trimmedBody = body.trim();
@@ -114,10 +118,16 @@ class CommunityNotifier extends Notifier<CommunityState> {
       body: trimmedBody,
       likeCount: 0,
       comments: const [],
+      imageBytes: imageBytes,
+      imageSemanticLabel: imageSemanticLabel ?? trimmedTitle,
       isAnnouncement: category == CommunityPostCategory.announcement,
     );
 
-    state = state.copyWith(posts: [post, ...state.posts]);
+    // Clear category filter so the newly published post is immediately visible.
+    state = state.copyWith(
+      posts: [post, ...state.posts],
+      clearCategory: true,
+    );
   }
 }
 

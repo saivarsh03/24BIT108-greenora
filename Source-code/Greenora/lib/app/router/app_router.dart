@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:greenora/app/router/app_routes.dart';
 import 'package:greenora/app/router/greenora_nav_shell.dart';
 import 'package:greenora/features/community/presentation/screens/community_screen.dart';
+import 'package:greenora/features/community/presentation/screens/create_post_screen.dart';
 import 'package:greenora/features/explore/presentation/screens/explore_screen.dart';
 import 'package:greenora/features/explore/presentation/screens/garden_detail_screen.dart';
 import 'package:greenora/features/home/presentation/screens/home_screen.dart';
@@ -76,6 +77,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.community,
                 name: AppRoutes.communityName,
                 builder: (context, state) => const CommunityScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.createPostSegment,
+                    name: AppRoutes.createPostName,
+                    builder: (context, state) => const CreatePostScreen(),
+                  ),
+                ],
               ),
             ],
           ),
