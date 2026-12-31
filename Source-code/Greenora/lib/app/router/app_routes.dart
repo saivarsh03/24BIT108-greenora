@@ -21,6 +21,10 @@ abstract final class AppRoutes {
 
   static const String learn = '/learn';
   static const String learnName = 'learn';
+  static const String learningTopicSegment = ':topicId';
+  static const String learningTopicName = 'learningTopic';
+
+  static String learningTopicPath(String topicId) => '/learn/$topicId';
 
   static const String profile = '/profile';
   static const String profileName = 'profile';
