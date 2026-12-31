@@ -12,6 +12,7 @@ import 'package:greenora/features/home/presentation/widgets/home_quick_actions.d
 import 'package:greenora/features/home/presentation/widgets/home_stats_grid.dart';
 import 'package:greenora/features/home/presentation/widgets/upcoming_events_section.dart';
 import 'package:greenora/features/home/providers/home_provider.dart';
+import 'package:greenora/features/notifications/providers/notifications_provider.dart';
 import 'package:greenora/models/home_models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,6 +77,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final semantic = context.appColors;
     final dashboardState = ref.watch(homeDashboardProvider);
     final notifier = ref.read(homeDashboardProvider.notifier);
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     final query = dashboardState.searchQuery.trim().toLowerCase();
 
@@ -129,37 +131,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         actions: [
           IconButton(
+            onPressed: () => context.push(AppRoutes.search),
+            icon: const Icon(Icons.search_rounded),
+            tooltip: 'Unified search',
+          ),
+          IconButton(
             onPressed: () => context.push(AppRoutes.events),
             icon: const Icon(Icons.event_outlined),
             tooltip: 'Activities & Events',
           ),
           IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(content: Text('You are all caught up!')),
-                );
-            },
-            icon: const Icon(Icons.notifications_none_rounded),
+            onPressed: () => context.push(AppRoutes.notifications),
             tooltip: 'Notifications',
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: InkWell(
-              onTap: () => _navigateToTab(4),
-              customBorder: const CircleBorder(),
-              child: CircleAvatar(
-                radius: 18,
-                backgroundColor: semantic.plumContainer,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: AppIconSize.sm,
-                  color: semantic.plumAccent,
-                ),
-              ),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              backgroundColor: colors.primary,
+              child: const Icon(Icons.notifications_none_rounded),
             ),
           ),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
       body: SafeArea(

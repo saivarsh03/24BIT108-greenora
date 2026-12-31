@@ -5,6 +5,12 @@ abstract final class AppRoutes {
   static const String events = '/home/events';
   static const String eventsSegment = 'events';
   static const String eventsName = 'events';
+  static const String search = '/home/search';
+  static const String searchSegment = 'search';
+  static const String searchName = 'globalSearch';
+  static const String notifications = '/home/notifications';
+  static const String notificationsSegment = 'notifications';
+  static const String notificationsName = 'notifications';
 
   static const String explore = '/explore';
   static const String exploreName = 'explore';

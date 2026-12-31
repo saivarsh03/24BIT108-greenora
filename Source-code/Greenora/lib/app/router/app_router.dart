@@ -11,8 +11,10 @@ import 'package:greenora/features/home/presentation/screens/home_screen.dart';
 import 'package:greenora/features/learn/presentation/screens/learn_screen.dart';
 import 'package:greenora/features/learn/presentation/screens/learning_topic_detail_screen.dart';
 import 'package:greenora/features/maps/presentation/screens/gardens_map_screen.dart';
+import 'package:greenora/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:greenora/features/profile/presentation/screens/profile_screen.dart';
 import 'package:greenora/features/progress/presentation/screens/my_progress_screen.dart';
+import 'package:greenora/features/search/presentation/screens/global_search_screen.dart';
 import 'package:greenora/features/tracker/presentation/screens/tasks_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +53,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.eventsSegment,
                     name: AppRoutes.eventsName,
                     builder: (context, state) => const EventsScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.searchSegment,
+                    name: AppRoutes.searchName,
+                    builder: (context, state) => const GlobalSearchScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.notificationsSegment,
+                    name: AppRoutes.notificationsName,
+                    builder: (context, state) => const NotificationsScreen(),
                   ),
                 ],
               ),
