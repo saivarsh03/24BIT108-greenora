@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/core/constants/asset_paths.dart';
 import 'package:greenora/core/constants/garden_images.dart';
 import 'package:greenora/models/garden.dart';
+import 'package:greenora/services/local/gardens_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Immutable UI state for Explore Gardens.
@@ -44,10 +47,27 @@ class ExploreState {
   }
 }
 
-/// Manages search, filtering, sorting, favorites, and membership in Explore.
+/// Manages search, filtering, sorting, favorites, membership, and local DB
+/// persistence in Explore.
 class ExploreNotifier extends Notifier<ExploreState> {
+  late final GardensStorage _storage;
+
   @override
-  ExploreState build() => const ExploreState();
+  ExploreState build() {
+    _storage = ref.watch(gardensStorageProvider);
+    unawaited(hydrate());
+    return const ExploreState();
+  }
+
+  /// Restores persisted favorite and joined garden IDs from local database.
+  Future<void> hydrate() async {
+    final snapshot = await _storage.load();
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      favoriteIds: snapshot.favoriteGardenIds ?? state.favoriteIds,
+      joinedGardenIds: {...snapshot.joinedGardenIds, ...state.joinedGardenIds},
+    );
+  }
 
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
@@ -79,6 +99,7 @@ class ExploreNotifier extends Notifier<ExploreState> {
       next.add(gardenId);
     }
     state = state.copyWith(favoriteIds: next);
+    unawaited(_storage.saveFavorites(next));
   }
 
   void toggleJoinGarden(String gardenId) {
@@ -87,6 +108,7 @@ class ExploreNotifier extends Notifier<ExploreState> {
       next.add(gardenId);
     }
     state = state.copyWith(joinedGardenIds: next);
+    unawaited(_storage.saveJoined(next));
   }
 
   void resetFilters() {

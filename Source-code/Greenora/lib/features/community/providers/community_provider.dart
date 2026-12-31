@@ -55,7 +55,7 @@ class CommunityNotifier extends Notifier<CommunityState> {
     return CommunityState(posts: CommunitySeedData.posts);
   }
 
-  /// Loads persisted likes and user-authored comments from local storage.
+  /// Loads persisted user posts, likes, and user-authored comments from DB.
   Future<void> hydrate() async {
     final snapshot = await _storage.load();
     if (!ref.mounted) return;
@@ -81,8 +81,18 @@ class CommunityNotifier extends Notifier<CommunityState> {
       mergedLocalComments[postId] = byId.values.toList();
     }
 
+    // Merge user-created posts ahead of seeded posts without duplicating IDs.
+    final currentUserPosts =
+        state.posts.where((p) => p.isUserCreated).toList();
+    final combinedUserPostsById = <String, CommunityPost>{
+      for (final p in currentUserPosts) p.id: p,
+      for (final p in snapshot.userPosts) p.id: p,
+    };
+    final seededPosts = state.posts.where((p) => !p.isUserCreated).toList();
+    final basePosts = [...combinedUserPostsById.values, ...seededPosts];
+
     final mergedPosts = [
-      for (final post in state.posts)
+      for (final post in basePosts)
         _applyPersistedInteractions(
           post,
           snapshot.likedPostIds.difference(state.likedPostIds),
@@ -249,11 +259,18 @@ class CommunityNotifier extends Notifier<CommunityState> {
       imageBytes: imageBytes,
       imageSemanticLabel: imageSemanticLabel ?? trimmedTitle,
       isAnnouncement: category == CommunityPostCategory.announcement,
+      isUserCreated: true,
     );
 
+    final nextPosts = [post, ...state.posts];
     state = state.copyWith(
-      posts: [post, ...state.posts],
+      posts: nextPosts,
       clearCategory: true,
+    );
+    unawaited(
+      _storage.saveUserPosts(
+        nextPosts.where((p) => p.isUserCreated).toList(),
+      ),
     );
   }
 }

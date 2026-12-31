@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -82,6 +83,7 @@ class CommunityPost {
     this.imageBytes,
     this.imageSemanticLabel,
     this.isAnnouncement = false,
+    this.isUserCreated = false,
   });
 
   final String id;
@@ -103,6 +105,9 @@ class CommunityPost {
   final String? imageSemanticLabel;
   final bool isAnnouncement;
 
+  /// True for posts authored by the user locally (persisted in local DB).
+  final bool isUserCreated;
+
   CommunityPost copyWith({
     int? likeCount,
     List<PostComment>? comments,
@@ -123,6 +128,73 @@ class CommunityPost {
       imageBytes: imageBytes,
       imageSemanticLabel: imageSemanticLabel,
       isAnnouncement: isAnnouncement,
+      isUserCreated: isUserCreated,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'authorName': authorName,
+      'authorRole': authorRole,
+      'authorInitials': authorInitials,
+      'dateLabel': dateLabel,
+      'category': category.name,
+      'title': title,
+      'body': body,
+      'likeCount': likeCount,
+      'comments': comments.map((c) => c.toJson()).toList(),
+      if (authorAvatarAsset != null) 'authorAvatarAsset': authorAvatarAsset,
+      if (imageAsset != null) 'imageAsset': imageAsset,
+      if (imageBytes != null) 'imageBase64': base64Encode(imageBytes!),
+      if (imageSemanticLabel != null) 'imageSemanticLabel': imageSemanticLabel,
+      'isAnnouncement': isAnnouncement,
+      'isUserCreated': isUserCreated,
+    };
+  }
+
+  factory CommunityPost.fromJson(Map<String, dynamic> json) {
+    final categoryName = json['category'] as String?;
+    final category = CommunityPostCategory.values.firstWhere(
+      (value) => value.name == categoryName,
+      orElse: () => CommunityPostCategory.tips,
+    );
+
+    Uint8List? bytes;
+    final rawImage = json['imageBase64'] as String?;
+    if (rawImage != null && rawImage.isNotEmpty) {
+      try {
+        bytes = base64Decode(rawImage);
+      } catch (_) {
+        bytes = null;
+      }
+    }
+
+    final rawComments = json['comments'];
+    final comments = rawComments is List
+        ? rawComments
+            .whereType<Map<String, dynamic>>()
+            .map(PostComment.fromJson)
+            .toList()
+        : const <PostComment>[];
+
+    return CommunityPost(
+      id: (json['id'] as String?) ?? '',
+      authorName: (json['authorName'] as String?) ?? 'Greenora Grower',
+      authorRole: (json['authorRole'] as String?) ?? 'Community Member',
+      authorInitials: (json['authorInitials'] as String?) ?? 'GG',
+      dateLabel: (json['dateLabel'] as String?) ?? 'Just now',
+      category: category,
+      title: (json['title'] as String?) ?? '',
+      body: (json['body'] as String?) ?? '',
+      likeCount: (json['likeCount'] as int?) ?? 0,
+      comments: comments,
+      authorAvatarAsset: json['authorAvatarAsset'] as String?,
+      imageAsset: json['imageAsset'] as String?,
+      imageBytes: bytes,
+      imageSemanticLabel: json['imageSemanticLabel'] as String?,
+      isAnnouncement: (json['isAnnouncement'] as bool?) ?? false,
+      isUserCreated: (json['isUserCreated'] as bool?) ?? true,
     );
   }
 }
