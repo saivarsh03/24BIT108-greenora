@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/core/constants/garden_images.dart';
 import 'package:greenora/models/learning_topic.dart';
+import 'package:greenora/services/local/learning_progress_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Immutable UI state for the Learning Hub.
@@ -12,6 +15,8 @@ class LearnState {
     this.savedOnly = false,
     this.bookmarkedIds = const {'topic_water_management'},
     this.completedIds = const {},
+    this.completedStepsByTopic = const {},
+    this.isHydrated = false,
   });
 
   final String searchQuery;
@@ -19,6 +24,37 @@ class LearnState {
   final bool savedOnly;
   final Set<String> bookmarkedIds;
   final Set<String> completedIds;
+  final Map<String, Set<int>> completedStepsByTopic;
+  final bool isHydrated;
+
+  int completedStepsCount(String topicId) =>
+      completedStepsByTopic[topicId]?.length ?? 0;
+
+  double topicProgress(LearningTopic topic) {
+    if (completedIds.contains(topic.id)) return 1.0;
+    if (topic.steps.isEmpty) return 0.0;
+    return (completedStepsCount(topic.id) / topic.steps.length).clamp(0.0, 1.0);
+  }
+
+  int get totalCompletedSteps {
+    var total = 0;
+    for (final topic in LearnSeedData.topics) {
+      if (completedIds.contains(topic.id)) {
+        total += topic.steps.length;
+      } else {
+        total += completedStepsCount(topic.id).clamp(0, topic.steps.length);
+      }
+    }
+    return total;
+  }
+
+  int get totalStepsCount {
+    var total = 0;
+    for (final topic in LearnSeedData.topics) {
+      total += topic.steps.length;
+    }
+    return total;
+  }
 
   LearnState copyWith({
     String? searchQuery,
@@ -27,6 +63,8 @@ class LearnState {
     bool? savedOnly,
     Set<String>? bookmarkedIds,
     Set<String>? completedIds,
+    Map<String, Set<int>>? completedStepsByTopic,
+    bool? isHydrated,
   }) {
     return LearnState(
       searchQuery: searchQuery ?? this.searchQuery,
@@ -35,14 +73,53 @@ class LearnState {
       savedOnly: savedOnly ?? this.savedOnly,
       bookmarkedIds: bookmarkedIds ?? this.bookmarkedIds,
       completedIds: completedIds ?? this.completedIds,
+      completedStepsByTopic:
+          completedStepsByTopic ?? this.completedStepsByTopic,
+      isHydrated: isHydrated ?? this.isHydrated,
     );
   }
 }
 
-/// Manages filtering, search, bookmarks, and completion progress in Learn.
+/// Manages filtering, search, bookmarks, step-by-step progress, and local
+/// persistence in the Learning Hub.
 class LearnNotifier extends Notifier<LearnState> {
+  late final LearningProgressStorage _storage;
+
   @override
-  LearnState build() => const LearnState();
+  LearnState build() {
+    _storage = ref.watch(learningProgressStorageProvider);
+    unawaited(hydrate());
+    return const LearnState();
+  }
+
+  /// Loads persisted completed topics, completed step indices, and bookmarks.
+  Future<void> hydrate() async {
+    final snapshot = await _storage.load();
+    if (!ref.mounted) return;
+
+    final mergedCompleted = {
+      ...snapshot.completedTopicIds,
+      ...state.completedIds,
+    };
+
+    final mergedSteps = <String, Set<int>>{
+      for (final entry in snapshot.completedStepsByTopic.entries)
+        entry.key: Set<int>.from(entry.value),
+    };
+    for (final entry in state.completedStepsByTopic.entries) {
+      mergedSteps[entry.key] = {
+        ...(mergedSteps[entry.key] ?? const <int>{}),
+        ...entry.value,
+      };
+    }
+
+    state = state.copyWith(
+      completedIds: mergedCompleted,
+      completedStepsByTopic: mergedSteps,
+      bookmarkedIds: snapshot.bookmarkedTopicIds ?? state.bookmarkedIds,
+      isHydrated: true,
+    );
+  }
 
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
@@ -70,14 +147,75 @@ class LearnNotifier extends Notifier<LearnState> {
       next.add(topicId);
     }
     state = state.copyWith(bookmarkedIds: next);
+    unawaited(_storage.saveBookmarks(next));
+  }
+
+  /// Toggles an individual step inside a lesson; auto-completes the topic when
+  /// all steps are checked off and persists immediately.
+  bool toggleStep(String topicId, int stepIndex, int totalSteps) {
+    final nextSteps = Map<String, Set<int>>.from(state.completedStepsByTopic);
+    final topicSteps = Set<int>.from(nextSteps[topicId] ?? const <int>{});
+    if (!topicSteps.remove(stepIndex)) {
+      topicSteps.add(stepIndex);
+    }
+
+    if (topicSteps.isEmpty) {
+      nextSteps.remove(topicId);
+    } else {
+      nextSteps[topicId] = topicSteps;
+    }
+
+    final nextCompleted = Set<String>.from(state.completedIds);
+    final allStepsDone = totalSteps > 0 && topicSteps.length >= totalSteps;
+    final justCompletedTopic =
+        allStepsDone && !state.completedIds.contains(topicId);
+
+    if (allStepsDone) {
+      nextCompleted.add(topicId);
+    } else {
+      nextCompleted.remove(topicId);
+    }
+
+    state = state.copyWith(
+      completedStepsByTopic: nextSteps,
+      completedIds: nextCompleted,
+    );
+    unawaited(
+      _storage.saveProgress(
+        completedTopicIds: nextCompleted,
+        completedStepsByTopic: nextSteps,
+      ),
+    );
+    return justCompletedTopic;
   }
 
   void toggleCompleted(String topicId) {
-    final next = Set<String>.from(state.completedIds);
-    if (!next.remove(topicId)) {
-      next.add(topicId);
+    final topic = findLearningTopicById(topicId);
+    final nextCompleted = Set<String>.from(state.completedIds);
+    final nextSteps = Map<String, Set<int>>.from(state.completedStepsByTopic);
+
+    if (nextCompleted.contains(topicId)) {
+      nextCompleted.remove(topicId);
+      nextSteps.remove(topicId);
+    } else {
+      nextCompleted.add(topicId);
+      if (topic != null) {
+        nextSteps[topicId] = {
+          for (var i = 0; i < topic.steps.length; i++) i,
+        };
+      }
     }
-    state = state.copyWith(completedIds: next);
+
+    state = state.copyWith(
+      completedIds: nextCompleted,
+      completedStepsByTopic: nextSteps,
+    );
+    unawaited(
+      _storage.saveProgress(
+        completedTopicIds: nextCompleted,
+        completedStepsByTopic: nextSteps,
+      ),
+    );
   }
 
   void resetFilters() {

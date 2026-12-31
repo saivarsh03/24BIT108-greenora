@@ -100,7 +100,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '$completedCount of $totalTopics guides completed',
+                                    '$completedCount of $totalTopics guides completed • ${state.totalCompletedSteps}/${state.totalStepsCount} steps',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colors.onPrimaryContainer,
                                     ),
@@ -252,6 +252,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                       state.bookmarkedIds.contains(topic.id),
                                   isCompleted:
                                       state.completedIds.contains(topic.id),
+                                  completedSteps:
+                                      state.completedIds.contains(topic.id)
+                                          ? topic.steps.length
+                                          : state.completedStepsCount(topic.id),
+                                  progress: state.topicProgress(topic),
                                   onToggleBookmark: () =>
                                       notifier.toggleBookmark(topic.id),
                                   onTap: () => context.push(
@@ -272,6 +277,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                   state.bookmarkedIds.contains(topic.id),
                               isCompleted:
                                   state.completedIds.contains(topic.id),
+                              completedSteps:
+                                  state.completedIds.contains(topic.id)
+                                      ? topic.steps.length
+                                      : state.completedStepsCount(topic.id),
+                              progress: state.topicProgress(topic),
                               onToggleBookmark: () =>
                                   notifier.toggleBookmark(topic.id),
                               onTap: () => context.push(

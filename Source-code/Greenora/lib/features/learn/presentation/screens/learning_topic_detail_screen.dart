@@ -56,6 +56,13 @@ class LearningTopicDetailScreen extends ConsumerWidget {
     final notifier = ref.read(learnProvider.notifier);
     final isBookmarked = state.bookmarkedIds.contains(topic.id);
     final isCompleted = state.completedIds.contains(topic.id);
+    final completedSteps =
+        state.completedStepsByTopic[topic.id] ?? const <int>{};
+    final doneStepCount = isCompleted
+        ? topic.steps.length
+        : completedSteps.length.clamp(0, topic.steps.length);
+    final topicProgress = state.topicProgress(topic);
+    final topicPercent = (topicProgress * 100).round();
 
     return Scaffold(
       appBar: AppBar(
@@ -156,47 +163,141 @@ class LearningTopicDetailScreen extends ConsumerWidget {
 
                 const SectionHeader(
                   title: 'Step-by-Step Guide',
-                  subtitle: 'Follow these practical steps in your own space',
+                  subtitle: 'Tap each step as you finish it',
                 ),
                 const SizedBox(height: AppSpacing.md),
-                for (var i = 0; i < topic.steps.length; i++) ...[
-                  Card(
-                    child: Padding(
-                      padding: AppSpacing.cardPadding,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: colors.primaryContainer,
-                            child: Text(
-                              '${i + 1}',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: colors.onPrimaryContainer,
+                Card(
+                  color: colors.primaryContainer.withValues(alpha: 0.55),
+                  child: Padding(
+                    padding: AppSpacing.compactCardPadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '$doneStepCount of ${topic.steps.length} steps completed',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colors.onPrimaryContainer,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '$topicPercent%',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: semantic.terracottaAccent,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        ClipRRect(
+                          borderRadius: AppRadius.pillAll,
+                          child: LinearProgressIndicator(
+                            value: topicProgress,
+                            minHeight: 7,
+                            backgroundColor: colors.surfaceContainerLowest,
+                            color: isCompleted
+                                ? semantic.plumAccent
+                                : colors.primary,
                           ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                for (var i = 0; i < topic.steps.length; i++) ...[
+                  Builder(
+                    builder: (context) {
+                      final stepDone =
+                          isCompleted || completedSteps.contains(i);
+                      return Card(
+                        child: InkWell(
+                          onTap: () {
+                            final finishedTopic = notifier.toggleStep(
+                              topic.id,
+                              i,
+                              topic.steps.length,
+                            );
+                            if (finishedTopic) {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Completed "${topic.title}"!',
+                                    ),
+                                  ),
+                                );
+                            }
+                          },
+                          borderRadius: AppRadius.lgAll,
+                          child: Padding(
+                            padding: AppSpacing.cardPadding,
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  topic.steps[i].title,
-                                  style: theme.textTheme.titleSmall,
+                                CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: stepDone
+                                      ? semantic.plumAccent
+                                      : colors.primaryContainer,
+                                  child: stepDone
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          size: 16,
+                                          color: AppColors.white,
+                                        )
+                                      : Text(
+                                          '${i + 1}',
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                            color: colors.onPrimaryContainer,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                 ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  topic.steps[i].detail,
-                                  style: theme.textTheme.bodyMedium,
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        topic.steps[i].title,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          decoration: stepDone
+                                              ? TextDecoration.lineThrough
+                                              : null,
+                                        ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Text(
+                                        topic.steps[i].detail,
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  stepDone
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  color: stepDone
+                                      ? semantic.plumAccent
+                                      : colors.outline,
+                                  size: AppIconSize.sm,
                                 ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   if (i < topic.steps.length - 1)
                     const SizedBox(height: AppSpacing.md),

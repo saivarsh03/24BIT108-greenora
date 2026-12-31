@@ -11,6 +11,8 @@ class LearningTopicCard extends StatelessWidget {
     required this.topic,
     required this.isBookmarked,
     required this.isCompleted,
+    required this.completedSteps,
+    required this.progress,
     required this.onTap,
     required this.onToggleBookmark,
     super.key,
@@ -19,6 +21,8 @@ class LearningTopicCard extends StatelessWidget {
   final LearningTopic topic;
   final bool isBookmarked;
   final bool isCompleted;
+  final int completedSteps;
+  final double progress;
   final VoidCallback onTap;
   final VoidCallback onToggleBookmark;
 
@@ -189,10 +193,40 @@ class LearningTopicCard extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  if (completedSteps > 0 || isCompleted) ...[
+                    Row(
+                      children: [
+                        Text(
+                          isCompleted
+                              ? '${topic.steps.length}/${topic.steps.length} steps • 100%'
+                              : '$completedSteps/${topic.steps.length} steps • ${(progress * 100).round()}%',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: semantic.plumAccent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    ClipRRect(
+                      borderRadius: AppRadius.pillAll,
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 5,
+                        backgroundColor: colors.primaryContainer,
+                        color: isCompleted ? semantic.plumAccent : colors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   Row(
                     children: [
                       Text(
-                        'Read guide',
+                        isCompleted
+                            ? 'Review guide'
+                            : (completedSteps > 0
+                                ? 'Continue guide'
+                                : 'Read guide'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: semantic.terracottaAccent,
                         ),
