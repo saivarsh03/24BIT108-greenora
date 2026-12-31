@@ -1,0 +1,7 @@
+# Release binaries — never commit APK/AAB builds
+apk/
+*.apk
+*.aab
+*.jks
+*.keystore
+key.properties
