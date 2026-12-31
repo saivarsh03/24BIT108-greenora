@@ -5,6 +5,9 @@ abstract final class AppRoutes {
 
   static const String explore = '/explore';
   static const String exploreName = 'explore';
+  static const String gardensMap = '/explore/map';
+  static const String gardensMapSegment = 'map';
+  static const String gardensMapName = 'gardensMap';
   static const String gardenDetailSegment = ':gardenId';
   static const String gardenDetailName = 'gardenDetail';
 

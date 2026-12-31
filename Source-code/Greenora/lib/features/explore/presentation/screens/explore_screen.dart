@@ -47,6 +47,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       appBar: AppBar(
         title: const Text('Explore Gardens'),
         actions: [
+          IconButton(
+            onPressed: () => context.push(AppRoutes.gardensMap),
+            tooltip: 'Open gardens map',
+            icon: const Icon(Icons.map_outlined),
+          ),
           PopupMenuButton<GardenSortOption>(
             initialValue: state.sortOption,
             tooltip: 'Sort gardens',

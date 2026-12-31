@@ -7,6 +7,7 @@ import 'package:greenora/features/explore/presentation/screens/explore_screen.da
 import 'package:greenora/features/explore/presentation/screens/garden_detail_screen.dart';
 import 'package:greenora/features/home/presentation/screens/home_screen.dart';
 import 'package:greenora/features/learn/presentation/screens/learn_screen.dart';
+import 'package:greenora/features/maps/presentation/screens/gardens_map_screen.dart';
 import 'package:greenora/features/profile/presentation/screens/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: AppRoutes.exploreName,
                 builder: (context, state) => const ExploreScreen(),
                 routes: [
+                  // Keep static 'map' route before dynamic ':gardenId'.
+                  GoRoute(
+                    path: AppRoutes.gardensMapSegment,
+                    name: AppRoutes.gardensMapName,
+                    builder: (context, state) => const GardensMapScreen(),
+                  ),
                   GoRoute(
                     path: AppRoutes.gardenDetailSegment,
                     name: AppRoutes.gardenDetailName,
