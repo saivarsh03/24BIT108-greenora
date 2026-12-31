@@ -2,6 +2,9 @@
 abstract final class AppRoutes {
   static const String home = '/home';
   static const String homeName = 'home';
+  static const String events = '/home/events';
+  static const String eventsSegment = 'events';
+  static const String eventsName = 'events';
 
   static const String explore = '/explore';
   static const String exploreName = 'explore';

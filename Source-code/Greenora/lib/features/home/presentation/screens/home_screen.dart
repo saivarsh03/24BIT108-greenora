@@ -129,6 +129,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         actions: [
           IconButton(
+            onPressed: () => context.push(AppRoutes.events),
+            icon: const Icon(Icons.event_outlined),
+            tooltip: 'Activities & Events',
+          ),
+          IconButton(
             onPressed: () {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
@@ -264,8 +269,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   subtitle: query.isEmpty
                       ? 'Workshops, swaps, and hands-on sessions'
                       : '${filteredEvents.length} matching events',
-                  actionLabel: 'Community',
-                  onActionPressed: () => _navigateToTab(2),
+                  actionLabel: 'All events',
+                  onActionPressed: () => context.push(AppRoutes.events),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 UpcomingEventsSection(
