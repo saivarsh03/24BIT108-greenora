@@ -1,8 +1,9 @@
-import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/constants/garden_images.dart';
+import 'package:greenora/core/widgets/media/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Explore tab for discovering plants, sustainable ideas, and green spaces.
+/// Explore tab for discovering plants, flowers, vegetables, and green spaces.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -16,7 +17,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     'Indoor',
     'Succulents',
     'Herbs',
-    'Balcony',
+    'Vegetables',
+    'Flowers',
   ];
 
   static const List<_ExploreCardData> _items = [
@@ -24,25 +26,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
       title: 'Monstera Deliciosa',
       category: 'Indoor',
       careLevel: 'Easy • Bright indirect light',
-      icon: Icons.park_outlined,
+      photo: GardenImages.organicGarden,
     ),
     _ExploreCardData(
       title: 'Terracotta Jade Plant',
       category: 'Succulents',
       careLevel: 'Beginner • Low water',
-      icon: Icons.spa_outlined,
+      photo: GardenImages.greenhouse,
     ),
     _ExploreCardData(
       title: 'Sweet Basil Pot',
       category: 'Herbs',
       careLevel: 'Easy • Full sun',
-      icon: Icons.grass_rounded,
+      photo: GardenImages.herbBeds,
     ),
     _ExploreCardData(
-      title: 'Trailing String of Pearls',
-      category: 'Balcony',
-      careLevel: 'Moderate • Warm spot',
-      icon: Icons.eco_outlined,
+      title: 'Heirloom Harvest Basket',
+      category: 'Vegetables',
+      careLevel: 'Seasonal • Organic soil',
+      photo: GardenImages.vegetables,
+    ),
+    _ExploreCardData(
+      title: 'Warm Pollinator Border',
+      category: 'Flowers',
+      careLevel: 'Full sun • Bee-friendly',
+      photo: GardenImages.flowers,
     ),
   ];
 
@@ -51,7 +59,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final semantic = context.appColors;
     final filteredItems = _selectedCategory == 'All'
         ? _items
         : _items.where((item) => item.category == _selectedCategory).toList();
@@ -65,7 +72,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         padding: AppSpacing.screenPadding,
         children: [
           Text(
-            'Discover plants suited to your space and light.',
+            'Discover plants, flowers, and organic spaces suited to your light.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -89,18 +96,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 padding: AppSpacing.compactCardPadding,
                 child: Row(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: semantic.peachTint,
-                        borderRadius: AppRadius.mdAll,
-                      ),
-                      child: Icon(
-                        item.icon,
-                        size: AppIconSize.lg,
-                        color: semantic.terracottaAccent,
-                      ),
+                    AppImage(
+                      assetPath: item.photo.assetPath,
+                      width: 72,
+                      height: 72,
+                      cacheWidth: 240,
+                      borderRadius: AppRadius.mdAll,
+                      semanticLabel: item.photo.semanticLabel,
+                      fallbackIcon: item.photo.fallbackIcon,
                     ),
                     const SizedBox(width: AppSpacing.lg),
                     Expanded(
@@ -137,11 +140,11 @@ class _ExploreCardData {
     required this.title,
     required this.category,
     required this.careLevel,
-    required this.icon,
+    required this.photo,
   });
 
   final String title;
   final String category;
   final String careLevel;
-  final IconData icon;
+  final GardenPhoto photo;
 }

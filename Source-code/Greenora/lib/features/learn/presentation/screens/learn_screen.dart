@@ -1,5 +1,7 @@
 import 'package:greenora/app/theme/app_colors.dart';
 import 'package:greenora/app/theme/app_theme_tokens.dart';
+import 'package:greenora/core/constants/garden_images.dart';
+import 'package:greenora/core/widgets/media/app_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Learn tab with bite-sized plant care lessons and sustainability guides.
@@ -19,21 +21,21 @@ class _LearnScreenState extends State<LearnScreen> {
       title: 'Reading Soil Moisture',
       duration: '4 min read',
       subtitle: 'Avoid overwatering with the simple two-inch check.',
-      icon: Icons.water_drop_outlined,
+      photo: GardenImages.watering,
     ),
     _LessonItem(
-      id: 'light_guide',
-      title: 'Understanding Window Light',
+      id: 'planting_guide',
+      title: 'Potting Young Seedlings',
       duration: '5 min read',
-      subtitle: 'Match north, east, south, and west light to your plants.',
-      icon: Icons.light_mode_outlined,
+      subtitle: 'Transplant herbs and flowers gently into terracotta.',
+      photo: GardenImages.planting,
     ),
     _LessonItem(
       id: 'compost_101',
       title: 'Apartment Composting Basics',
       duration: '6 min read',
       subtitle: 'Turn kitchen scraps into nutrient-rich potting soil.',
-      icon: Icons.recycling_rounded,
+      photo: GardenImages.composting,
     ),
   ];
 
@@ -70,18 +72,14 @@ class _LearnScreenState extends State<LearnScreen> {
             Card(
               child: ListTile(
                 contentPadding: AppSpacing.compactCardPadding,
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: semantic.plumContainer,
-                    borderRadius: AppRadius.mdAll,
-                  ),
-                  child: Icon(
-                    lesson.icon,
-                    size: AppIconSize.md,
-                    color: semantic.plumAccent,
-                  ),
+                leading: AppImage(
+                  assetPath: lesson.photo.assetPath,
+                  width: 60,
+                  height: 60,
+                  cacheWidth: 200,
+                  borderRadius: AppRadius.mdAll,
+                  semanticLabel: lesson.photo.semanticLabel,
+                  fallbackIcon: lesson.photo.fallbackIcon,
                 ),
                 title: Text(lesson.title, style: theme.textTheme.titleMedium),
                 subtitle: Padding(
@@ -130,12 +128,12 @@ class _LessonItem {
     required this.title,
     required this.duration,
     required this.subtitle,
-    required this.icon,
+    required this.photo,
   });
 
   final String id;
   final String title;
   final String duration;
   final String subtitle;
-  final IconData icon;
+  final GardenPhoto photo;
 }

@@ -12,8 +12,15 @@ abstract final class AssetPaths {
   static const String illustrationsDir = 'assets/illustrations';
   static const String fontsDir = 'assets/fonts';
 
-  // Dashboard & garden hero photography
+  // Core curated gardening photography (offline-bundled, royalty-free)
   static const String heroTerrace = 'assets/images/hero_terrace.jpg';
   static const String gardenGreenhouse = 'assets/images/garden_greenhouse.jpg';
   static const String gardenCommunity = 'assets/images/garden_community.jpg';
+  static const String vegetables = 'assets/images/vegetables.jpg';
+  static const String flowers = 'assets/images/flowers.jpg';
+  static const String composting = 'assets/images/composting.jpg';
+  static const String planting = 'assets/images/planting.jpg';
+  static const String watering = 'assets/images/watering.jpg';
+  static const String communityActivities =
+      'assets/images/community_activities.jpg';
 }
