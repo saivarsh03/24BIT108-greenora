@@ -13,6 +13,7 @@ import 'package:greenora/features/learn/presentation/screens/learning_topic_deta
 import 'package:greenora/features/maps/presentation/screens/gardens_map_screen.dart';
 import 'package:greenora/features/profile/presentation/screens/profile_screen.dart';
 import 'package:greenora/features/progress/presentation/screens/my_progress_screen.dart';
+import 'package:greenora/features/tracker/presentation/screens/tasks_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:greenora/app/router/app_routes.dart';
@@ -128,6 +129,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.myProgressSegment,
                     name: AppRoutes.myProgressName,
                     builder: (context, state) => const MyProgressScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.tasksSegment,
+                    name: AppRoutes.tasksName,
+                    builder: (context, state) => const TasksScreen(),
                   ),
                 ],
               ),

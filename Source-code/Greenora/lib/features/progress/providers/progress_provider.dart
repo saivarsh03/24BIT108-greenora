@@ -1,27 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:greenora/features/events/providers/events_provider.dart';
 import 'package:greenora/features/explore/providers/explore_provider.dart';
 import 'package:greenora/features/learn/providers/learn_provider.dart';
+import 'package:greenora/features/tracker/providers/tasks_provider.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-/// Immutable daily or weekly gardening task shown on My Progress.
-@immutable
-class GardeningTask {
-  const GardeningTask({
-    required this.id,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String id;
-  final String title;
-  final String subtitle;
-  final IconData icon;
-}
 
 /// Achievement badge dynamically unlocked from real Greenora activity.
 @immutable
@@ -107,85 +89,12 @@ class ProgressSummary {
       achievements.where((badge) => badge.unlocked).length;
 }
 
-/// Manages locally persisted completion state for gardening tasks.
-class GardeningTasksNotifier extends Notifier<Set<String>> {
-  static const String storageKey = 'greenora_tasks_completed_v1';
-
-  static const List<GardeningTask> defaultTasks = [
-    GardeningTask(
-      id: 'task_water_herbs',
-      title: 'Water Morning Herbs',
-      subtitle: 'Check top two inches of terracotta soil first',
-      icon: Icons.water_drop_outlined,
-    ),
-    GardeningTask(
-      id: 'task_turn_compost',
-      title: 'Aerate Compost Bin',
-      subtitle: 'Add a handful of dry leaves and mix well',
-      icon: Icons.recycling_rounded,
-    ),
-    GardeningTask(
-      id: 'task_prune_basil',
-      title: 'Pinch Sweet Basil Tips',
-      subtitle: 'Encourage fuller branching before flowering',
-      icon: Icons.content_cut_rounded,
-    ),
-    GardeningTask(
-      id: 'task_rotate_pots',
-      title: 'Rotate Indoor Planters',
-      subtitle: 'Quarter turn for even morning sunlight',
-      icon: Icons.wb_sunny_outlined,
-    ),
-  ];
-
-  @override
-  Set<String> build() {
-    unawaited(hydrate());
-    return const {'task_water_herbs'};
-  }
-
-  Future<void> hydrate() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getStringList(storageKey);
-      if (saved != null && ref.mounted) {
-        state = saved.toSet();
-      }
-    } catch (_) {
-      // Fall back to default starter state gracefully.
-    }
-  }
-
-  void toggleTask(String taskId) {
-    final next = Set<String>.from(state);
-    if (!next.remove(taskId)) {
-      next.add(taskId);
-    }
-    state = next;
-    unawaited(_persist(next));
-  }
-
-  Future<void> _persist(Set<String> ids) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(storageKey, ids.toList());
-    } catch (_) {
-      // Keep UI responsive on transient storage errors.
-    }
-  }
-}
-
-final gardeningTasksProvider =
-    NotifierProvider<GardeningTasksNotifier, Set<String>>(
-  GardeningTasksNotifier.new,
-);
-
-/// Aggregates live metrics across Explore, Learn, Events, and Tasks.
+/// Aggregates live metrics across Explore, Learn, Events, and Tasks Manager.
 final progressSummaryProvider = Provider<ProgressSummary>((ref) {
   final exploreState = ref.watch(exploreProvider);
   final learnState = ref.watch(learnProvider);
   final eventsState = ref.watch(eventsProvider);
-  final completedTaskIds = ref.watch(gardeningTasksProvider);
+  final tasks = ref.watch(tasksManagerProvider);
 
   final joinedGardens = exploreState.joinedGardenIds.length;
   final totalGardens = ExploreSeedData.gardens.length;
@@ -199,8 +108,8 @@ final progressSummaryProvider = Provider<ProgressSummary>((ref) {
       EventsSeedData.events.where((event) => !event.isCompleted).length;
   final registeredEvents = eventsState.rsvpEventIds.length;
 
-  final completedTasks = completedTaskIds.length;
-  final totalTasks = GardeningTasksNotifier.defaultTasks.length;
+  final completedTasks = tasks.where((task) => task.isCompleted).length;
+  final totalTasks = tasks.length;
 
   final achievements = [
     AchievementBadge(
@@ -245,10 +154,11 @@ final progressSummaryProvider = Provider<ProgressSummary>((ref) {
       title: 'Eco Champion',
       description: 'Reach 50% overall Greenora progress',
       icon: Icons.emoji_events_rounded,
-      unlocked: ((joinedGardens / totalGardens) +
+      unlocked: ((joinedGardens / (totalGardens == 0 ? 1 : totalGardens)) +
                   (completedSteps / (totalSteps == 0 ? 1 : totalSteps)) +
-                  (registeredEvents / (upcomingTotal == 0 ? 1 : upcomingTotal)) +
-                  (completedTasks / totalTasks)) /
+                  (registeredEvents /
+                      (upcomingTotal == 0 ? 1 : upcomingTotal)) +
+                  (completedTasks / (totalTasks == 0 ? 1 : totalTasks))) /
               4 >=
           0.5,
       usePlumAccent: true,

@@ -6,6 +6,7 @@ import 'package:greenora/app/theme/app_theme_tokens.dart';
 import 'package:greenora/core/widgets/layout/section_header.dart';
 import 'package:greenora/features/progress/presentation/widgets/progress_charts.dart';
 import 'package:greenora/features/progress/providers/progress_provider.dart';
+import 'package:greenora/features/tracker/providers/tasks_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// My Progress dashboard displaying live stats and charts for joined gardens,
@@ -19,8 +20,8 @@ class MyProgressScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
     final semantic = context.appColors;
     final summary = ref.watch(progressSummaryProvider);
-    final completedTaskIds = ref.watch(gardeningTasksProvider);
-    final tasksNotifier = ref.read(gardeningTasksProvider.notifier);
+    final tasks = ref.watch(tasksManagerProvider);
+    final tasksNotifier = ref.read(tasksManagerProvider.notifier);
 
     final stats = [
       _KpiItem(
@@ -49,6 +50,7 @@ class MyProgressScreen extends ConsumerWidget {
         value: '${summary.completedTasksCount}/${summary.totalTasksCount}',
         icon: Icons.task_alt_rounded,
         usePlum: true,
+        onTap: () => context.push(AppRoutes.tasks),
       ),
     ];
 
@@ -180,47 +182,49 @@ class MyProgressScreen extends ConsumerWidget {
                   title: 'Gardening Tasks',
                   subtitle:
                       '${summary.completedTasksCount} of ${summary.totalTasksCount} tasks completed',
+                  actionLabel: 'Manage',
+                  onActionPressed: () => context.push(AppRoutes.tasks),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                for (final task in GardeningTasksNotifier.defaultTasks) ...[
-                  Builder(
-                    builder: (context) {
-                      final done = completedTaskIds.contains(task.id);
-                      return Card(
-                        child: ListTile(
-                          onTap: () => tasksNotifier.toggleTask(task.id),
-                          leading: CircleAvatar(
-                            backgroundColor: done
-                                ? semantic.plumContainer
-                                : semantic.peachTint,
-                            child: Icon(
-                              done ? Icons.check_rounded : task.icon,
-                              size: AppIconSize.sm,
-                              color: done
-                                  ? semantic.plumAccent
-                                  : semantic.terracottaAccent,
-                            ),
-                          ),
-                          title: Text(
-                            task.title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              decoration:
-                                  done ? TextDecoration.lineThrough : null,
-                            ),
-                          ),
-                          subtitle: Text(
-                            task.subtitle,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          trailing: Icon(
-                            done
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                            color: done ? colors.primary : colors.outline,
-                          ),
+                for (final task in tasks) ...[
+                  Card(
+                    child: ListTile(
+                      onTap: () => tasksNotifier.toggleTask(task.id),
+                      leading: CircleAvatar(
+                        backgroundColor: task.isCompleted
+                            ? semantic.plumContainer
+                            : semantic.peachTint,
+                        child: Icon(
+                          task.isCompleted
+                              ? Icons.check_rounded
+                              : task.category.icon,
+                          size: AppIconSize.sm,
+                          color: task.isCompleted
+                              ? semantic.plumAccent
+                              : semantic.terracottaAccent,
                         ),
-                      );
-                    },
+                      ),
+                      title: Text(
+                        task.title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                      subtitle: Text(
+                        task.description,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      trailing: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: task.isCompleted
+                            ? colors.primary
+                            : colors.outline,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],

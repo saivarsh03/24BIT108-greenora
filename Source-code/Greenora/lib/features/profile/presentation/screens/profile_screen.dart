@@ -94,6 +94,32 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
+              onTap: () => context.push(AppRoutes.tasks),
+              leading: CircleAvatar(
+                backgroundColor: semantic.plumContainer,
+                child: Icon(
+                  Icons.task_alt_rounded,
+                  size: AppIconSize.sm,
+                  color: semantic.plumAccent,
+                ),
+              ),
+              title: Text(
+                'Gardening Tasks',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${summary.completedTasksCount} of ${summary.totalTasksCount} tasks completed',
+                style: theme.textTheme.bodySmall,
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_rounded,
+                color: semantic.plumAccent,
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.xxl),
           Text(
             'Preferences',
